@@ -1,0 +1,14 @@
+{
+  "name": "gh-metrics",
+  "version": "1.0.0",
+  "description": "Terminal view of GitHub repository analytics",
+  "type": "module",
+  "bin": { "gh-metrics": "./gh-metrics.js" },
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node gh-metrics.js",
+    "demo": "ANALYTICS_API=http://127.0.0.1:8090 node gh-metrics.js repo fastapi/fastapi"
+  },
+  "dependencies": {},
+  "license": "MIT"
+}

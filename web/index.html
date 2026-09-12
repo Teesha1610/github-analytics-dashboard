@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ground: #0e1420;
+    --panel: #16202e;
+    --panel-2: #1b2737;
+    --ink: #dce4ee;
+    --ink-soft: #7e8fa3;
+    --rule: #253purple;
+    --rule: #253244;
+    --accent: #5fb8d4;
+    --accent-2: #a98ce8;
+    --warn: #e0a052;
+    --good: #63c295;
+    --sans: "Space Grotesk", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  a { color: var(--accent); }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 24px 72px;
+  }
+
+  /* ------------------------------------------------------------- search */
+
+  .top {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .top h1 {
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0 auto 0 0;
+    letter-spacing: -0.01em;
+  }
+
+  input[type="text"] {
+    font: inherit;
+    font-family: var(--mono);
+    font-size: 14px;
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 9px 12px;
+    min-width: 260px;
+  }
+
+  input::placeholder { color: var(--ink-soft); }
+
+  button {
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 9px 16px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #0b1119;
+  }
+
+  button.ghost {
+    background: none;
+    color: var(--ink-soft);
+    border-color: var(--rule);
+  }
+
+  button.ghost:hover { color: var(--ink); border-color: var(--ink-soft); }
+
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .quota {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  /* -------------------------------------------------------------- layout */
+
+  .headline { padding: 30px 0 6px; }
+
+  .headline h2 {
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  .headline p {
+    color: var(--ink-soft);
+    margin: 6px 0 0;
+    max-width: 70ch;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 26px;
+    margin-top: 20px;
+  }
+
+  .fact .n {
+    font-family: var(--mono);
+    font-size: 21px;
+    font-weight: 500;
+    display: block;
+  }
+
+  .fact .l {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  section { margin-top: 34px; }
+
+  section > h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0 0 12px;
+  }
+
+  .note { color: var(--ink-soft); font-size: 13.5px; margin: 0 0 12px; }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--rule);
+    border-radius: 5px;
+    padding: 18px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 18px;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-size: 12.5px;
+    padding: 0 8px 7px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  td {
+    padding: 7px 8px 7px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: 0; }
+
+  td.num, th.num { font-family: var(--mono); text-align: right; }
+
+  .meter {
+    height: 5px;
+    background: var(--panel-2);
+    border-radius: 3px;
+    overflow: hidden;
+    min-width: 70px;
+  }
+
+  .meter span { display: block; height: 100%; background: var(--accent); }
+
+  .kv { display: flex; justify-content: space-between; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+  .kv:last-child { border-bottom: 0; }
+  .kv .k { color: var(--ink-soft); font-size: 14px; }
+  .kv .v { font-family: var(--mono); font-size: 14px; }
+  .kv .v.warn { color: var(--warn); }
+  .kv .v.good { color: var(--good); }
+
+  svg { display: block; width: 100%; height: auto; }
+
+  .legend { font-family: var(--mono); font-size: 11.5px; color: var(--ink-soft); margin-top: 8px; display: flex; gap: 16px; flex-wrap: wrap; }
+
+  .status {
+    padding: 40px 0;
+    color: var(--ink-soft);
+  }
+
+  .status.error { color: var(--warn); }
+
+  .footer {
+    margin-top: 40px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .hidden { display: none; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 20px 14px 50px; }
+    input[type="text"] { min-width: 0; flex: 1; }
+    .headline h2 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <h1>GitHub Analytics</h1>
+    <input type="text" id="target" placeholder="owner/repo or owner" value="fastapi/fastapi" aria-label="Repository or owner">
+    <button id="run">Analyze</button>
+    <button class="ghost" id="clearCache">Clear cache</button>
+    <span class="quota" id="quota"></span>
+  </div>
+
+  <div id="status" class="status">Enter a repository like <code>fastapi/fastapi</code>, or just an owner like <code>vercel</code>, then press Analyze.</div>
+
+  <div id="report" class="hidden"></div>
+
+  <div class="footer" id="footer"></div>
+</div>
+
+<script>
+const el = (id) => document.getElementById(id);
+const fmt = (n) => (n === null || n === undefined ? "n/a" : Number(n).toLocaleString());
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+function hours(v) {
+  if (v === null || v === undefined) return "n/a";
+  if (v < 48) return `${v}h`;
+  return `${(v / 24).toFixed(1)}d`;
+}
+
+/* ---------------------------------------------------------------- charts */
+
+function areaChart(values, labels) {
+  const w = 900, h = 190, pad = { t: 12, r: 8, b: 22, l: 38 };
+  const max = Math.max(...values, 1);
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const x = (i) => pad.l + (i / Math.max(values.length - 1, 1)) * iw;
+  const y = (v) => pad.t + ih - (v / max) * ih;
+
+  const line = values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const area = `${line} L${x(values.length - 1).toFixed(1)},${pad.t + ih} L${pad.l},${pad.t + ih} Z`;
+
+  const ticks = [0, max / 2, max].map((v) => `
+    <line x1="${pad.l}" y1="${y(v)}" x2="${w - pad.r}" y2="${y(v)}" stroke="var(--rule)" stroke-width="1"/>
+    <text x="${pad.l - 8}" y="${y(v) + 4}" fill="var(--ink-soft)" font-size="11" font-family="var(--mono)" text-anchor="end">${Math.round(v)}</text>`).join("");
+
+  const marks = labels.map((label, i) => {
+    const idx = Math.round((i / (labels.length - 1)) * (values.length - 1));
+    return `<text x="${x(idx)}" y="${h - 6}" fill="var(--ink-soft)" font-size="11" font-family="var(--mono)" text-anchor="middle">${esc(label)}</text>`;
+  }).join("");
+
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Weekly commit activity">
+    <defs><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0.02"/>
+    </linearGradient></defs>
+    ${ticks}
+    <path d="${area}" fill="url(#fade)"/>
+    <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
+    ${marks}
+  </svg>`;
+}
+
+function punchCard(matrix, days) {
+  const cell = 26, gap = 3, labelW = 40, topH = 18;
+  const w = labelW + 24 * (cell + gap), h = topH + 7 * (cell + gap) + 14;
+  const max = Math.max(...matrix.flat(), 1);
+  let out = "";
+
+  for (let hr = 0; hr < 24; hr += 3) {
+    out += `<text x="${labelW + hr * (cell + gap) + cell / 2}" y="12" fill="var(--ink-soft)" font-size="11" font-family="var(--mono)" text-anchor="middle">${hr}</text>`;
+  }
+
+  matrix.forEach((row, d) => {
+    const y = topH + d * (cell + gap);
+    out += `<text x="${labelW - 10}" y="${y + cell / 2 + 4}" fill="var(--ink-soft)" font-size="11" text-anchor="end">${days[d]}</text>`;
+    row.forEach((v, hr) => {
+      const intensity = v === 0 ? 0 : 0.14 + 0.86 * Math.sqrt(v / max);
+      const fill = v === 0 ? "var(--panel-2)" : `rgba(95,184,212,${intensity.toFixed(3)})`;
+      out += `<rect x="${labelW + hr * (cell + gap)}" y="${y}" width="${cell}" height="${cell}" rx="3" fill="${fill}"><title>${days[d]} ${String(hr).padStart(2, "0")}:00 UTC — ${v} commits</title></rect>`;
+    });
+  });
+
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Commits by day and hour">${out}</svg>`;
+}
+
+function dualBars(weeks) {
+  const w = 900, h = 150, pad = { t: 10, r: 8, b: 20, l: 44 };
+  const iw = w - pad.l - pad.r, ih = h - pad.t - pad.b;
+  const max = Math.max(...weeks.map((k) => Math.max(k.additions, k.deletions)), 1);
+  const bw = Math.max(1, iw / weeks.length - 1);
+  const mid = pad.t + ih / 2;
+  const scale = (v) => (v / max) * (ih / 2);
+
+  const bars = weeks.map((k, i) => {
+    const x = pad.l + i * (iw / weeks.length);
+    return `<rect x="${x.toFixed(1)}" y="${(mid - scale(k.additions)).toFixed(1)}" width="${bw.toFixed(1)}" height="${scale(k.additions).toFixed(1)}" fill="var(--good)" opacity="0.75"/>
+            <rect x="${x.toFixed(1)}" y="${mid.toFixed(1)}" width="${bw.toFixed(1)}" height="${scale(k.deletions).toFixed(1)}" fill="var(--accent-2)" opacity="0.75"/>`;
+  }).join("");
+
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Lines added and removed per week">
+    ${bars}
+    <line x1="${pad.l}" y1="${mid}" x2="${w - pad.r}" y2="${mid}" stroke="var(--rule)"/>
+    <text x="${pad.l - 8}" y="${pad.t + 12}" fill="var(--ink-soft)" font-size="11" font-family="var(--mono)" text-anchor="end">+${Math.round(max / 1000)}k</text>
+    <text x="${pad.l - 8}" y="${h - pad.b}" fill="var(--ink-soft)" font-size="11" font-family="var(--mono)" text-anchor="end">-${Math.round(max / 1000)}k</text>
+  </svg>`;
+}
+
+/* --------------------------------------------------------------- render */
+
+function kv(label, value, tone) {
+  return `<div class="kv"><span class="k">${esc(label)}</span><span class="v ${tone || ""}">${esc(value)}</span></div>`;
+}
+
+function renderRepo(d) {
+  const r = d.repo, out = [];
+
+  out.push(`<div class="headline">
+    <h2>${esc(r.full_name)}</h2>
+    ${r.description ? `<p>${esc(r.description)}</p>` : ""}
+    <div class="facts">
+      ${[["stars", fmt(r.stars)], ["forks", fmt(r.forks)], ["open issues", fmt(r.open_issues)],
+         ["contributors", fmt(d.contributors.total_contributors)], ["license", r.license || "none"],
+         ["last push", r.days_since_push === null ? "n/a" : `${r.days_since_push}d ago`]]
+        .map(([l, n]) => `<div class="fact"><span class="n">${esc(n)}</span><span class="l">${l}</span></div>`).join("")}
+    </div>
+  </div>`);
+
+  const a = d.commit_activity;
+  if (a.available) {
+    const values = a.weeks.map((w) => w.total);
+    const trend = a.trend_pct === null ? "" :
+      ` · ${a.trend_pct > 0 ? "up" : "down"} ${Math.abs(a.trend_pct)}% against the previous four`;
+    out.push(`<section>
+      <h3>Commit activity</h3>
+      <p class="note">${fmt(a.total_commits)} commits over 52 weeks, ${a.weekly_mean} per week on average. ${a.last_4_weeks} in the last four weeks${trend}.</p>
+      <div class="card">${areaChart(values, ["52 weeks ago", "39", "26", "13", "now"])}</div>
+    </section>`);
+  } else {
+    out.push(`<section><h3>Commit activity</h3><p class="note">GitHub is still computing these statistics. Run the query again in a few seconds.</p></section>`);
+  }
+
+  out.push(`<section class="grid">`);
+
+  const c = d.contributors;
+  if (c.available) {
+    out.push(`<div class="card">
+      <h3>Top contributors</h3>
+      <table><thead><tr><th>author</th><th class="num">commits</th><th class="num">share</th><th></th></tr></thead><tbody>
+      ${c.contributors.map((p) => `<tr>
+        <td>${esc(p.login)}</td>
+        <td class="num">${fmt(p.commits)}</td>
+        <td class="num">${p.share_pct}%</td>
+        <td><div class="meter"><span style="width:${Math.min(100, p.share_pct)}%"></span></div></td>
+      </tr>`).join("")}
+      </tbody></table>
+      <p class="note" style="margin:12px 0 0">Bus factor ${c.bus_factor}: that many people account for half of all commits.</p>
+    </div>`);
+  }
+
+  const p = d.pull_requests;
+  if (p.available) {
+    out.push(`<div class="card">
+      <h3>Pull requests</h3>
+      <p class="note">Based on the ${p.sample_size} most recently updated.</p>
+      ${kv("merged", fmt(p.merged))}
+      ${kv("open", fmt(p.open))}
+      ${kv("closed without merging", fmt(p.closed_unmerged))}
+      ${kv("merge rate", `${p.merge_rate_pct}%`, p.merge_rate_pct > 70 ? "good" : "")}
+      ${kv("median time to merge", hours(p.median_cycle_hours))}
+      ${kv("90th percentile", hours(p.p90_cycle_hours))}
+      ${kv("median age of open PRs", hours(p.median_open_age_hours))}
+      ${kv("open longer than 30 days", fmt(p.stale_open_over_30d), p.stale_open_over_30d > 0 ? "warn" : "")}
+    </div>`);
+  }
+
+  const i = d.issues;
+  if (i.available) {
+    out.push(`<div class="card">
+      <h3>Issues</h3>
+      <p class="note">Based on the ${i.sample_size} most recently updated.</p>
+      ${kv("open", fmt(i.open))}
+      ${kv("closed", fmt(i.closed))}
+      ${kv("median time to close", hours(i.median_close_hours))}
+      ${i.top_labels.length ? `<table style="margin-top:10px"><tbody>${i.top_labels.slice(0, 5).map((l) => `<tr><td>${esc(l.label)}</td><td class="num">${l.count}</td></tr>`).join("")}</tbody></table>` : ""}
+    </div>`);
+  }
+
+  const langs = d.languages;
+  if (langs.available) {
+    out.push(`<div class="card">
+      <h3>Languages</h3>
+      <table><tbody>
+      ${langs.languages.map((l) => `<tr>
+        <td>${esc(l.name)}</td>
+        <td class="num">${l.share_pct}%</td>
+        <td><div class="meter"><span style="width:${l.share_pct}%"></span></div></td>
+      </tr>`).join("")}
+      </tbody></table>
+    </div>`);
+  }
+
+  out.push(`</section>`);
+
+  const punch = d.punch_card;
+  if (punch.available) {
+    out.push(`<section>
+      <h3>When the work happens</h3>
+      <p class="note">Peak is ${punch.peak.day} at ${String(punch.peak.hour).padStart(2, "0")}:00 UTC. ${punch.weekend_pct}% of commits land on a weekend, ${punch.after_hours_pct}% outside 08:00 to 19:00.</p>
+      <div class="card">${punchCard(punch.matrix, ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"])}</div>
+    </section>`);
+  }
+
+  const f = d.code_frequency;
+  if (f.available && f.weeks.length) {
+    out.push(`<section>
+      <h3>Code churn</h3>
+      <p class="note">${fmt(f.total_additions)} lines added, ${fmt(f.total_deletions)} removed, net ${fmt(f.net_lines)}.</p>
+      <div class="card">${dualBars(f.weeks)}
+        <div class="legend"><span style="color:var(--good)">■ added</span><span style="color:var(--accent-2)">■ removed</span></div>
+      </div>
+    </section>`);
+  }
+
+  return out.join("");
+}
+
+function renderOwner(d) {
+  const s = d.summary;
+  return `<div class="headline">
+    <h2>${esc(d.owner)}</h2>
+    <div class="facts">
+      ${[["active repos", fmt(s.active_repos)], ["archived", fmt(s.archived_repos)],
+         ["stars", fmt(s.total_stars)], ["open issues", fmt(s.total_open_issues)],
+         ["dormant over 180d", fmt(s.dormant_over_180d)]]
+        .map(([l, n]) => `<div class="fact"><span class="n">${esc(n)}</span><span class="l">${l}</span></div>`).join("")}
+    </div>
+  </div>
+  <section class="grid">
+    <div class="card">
+      <h3>Repositories by stars</h3>
+      <table><thead><tr><th>repo</th><th class="num">stars</th><th class="num">issues</th><th class="num">last push</th></tr></thead><tbody>
+      ${s.repos.map((r) => `<tr>
+        <td>${esc(r.name)}</td>
+        <td class="num">${fmt(r.stars)}</td>
+        <td class="num">${fmt(r.open_issues)}</td>
+        <td class="num">${r.days_since_push === null ? "n/a" : r.days_since_push + "d"}</td>
+      </tr>`).join("")}
+      </tbody></table>
+    </div>
+    <div class="card">
+      <h3>Language spread</h3>
+      <table><tbody>
+      ${s.languages.map((l) => `<tr><td>${esc(l.name)}</td><td class="num">${l.repos} repos</td></tr>`).join("")}
+      </tbody></table>
+    </div>
+  </section>`;
+}
+
+/* ----------------------------------------------------------------- glue */
+
+async function refreshConfig() {
+  try {
+    const cfg = await (await fetch("/api/config")).json();
+    el("quota").textContent = cfg.authenticated
+      ? `token set · ${cfg.hourly_quota}/hr quota`
+      : `no token · only 60 requests/hr`;
+    el("quota").style.color = cfg.authenticated ? "" : "var(--warn)";
+  } catch {
+    el("quota").textContent = "server unreachable";
+  }
+}
+
+async function run() {
+  const raw = el("target").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
+  if (!raw) return;
+
+  el("run").disabled = true;
+  el("report").classList.add("hidden");
+  el("status").className = "status";
+  el("status").textContent = "Querying the GitHub API. Statistics endpoints can take a moment on a first request.";
+
+  const isRepo = raw.includes("/");
+  const path = isRepo ? `/api/repo/${raw}` : `/api/owner/${raw}`;
+
+  try {
+    const res = await fetch(path);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || `request failed with ${res.status}`);
+
+    el("report").innerHTML = isRepo ? renderRepo(data) : renderOwner(data);
+    el("report").classList.remove("hidden");
+    el("status").className = "status hidden";
+
+    const m = data.meta;
+    const quota = m.rate_limit.known
+      ? [`quota ${m.rate_limit.remaining}/${m.rate_limit.limit}`, `resets in ${m.rate_limit.reset_in_seconds}s`]
+      : ["quota unchanged, every response came from cache"];
+    el("footer").innerHTML = [
+      `${m.counters.api_requests} api calls`,
+      `${m.counters.cache_hits} cache hits`,
+      `${m.counters.revalidated_304} revalidated`,
+      ...quota,
+    ].map((t) => `<span>${t}</span>`).join("");
+  } catch (err) {
+    el("status").className = "status error";
+    el("status").textContent = err.message;
+  } finally {
+    el("run").disabled = false;
+  }
+}
+
+el("run").onclick = run;
+el("target").addEventListener("keydown", (e) => { if (e.key === "Enter") run(); });
+el("clearCache").onclick = async () => {
+  const r = await (await fetch("/api/cache", { method: "DELETE" })).json();
+  el("status").className = "status";
+  el("status").textContent = `Cleared ${r.cleared} cached responses.`;
+  el("report").classList.add("hidden");
+};
+
+refreshConfig();
+</script>
+</body>
+</html>
