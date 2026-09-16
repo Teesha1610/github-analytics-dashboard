@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: py${{ matrix.python }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Test
+        # The suite mocks the GitHub API, so it needs no token and no network.
+        run: pytest -q
+
+  cli:
+    name: node cli
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check the zero-dependency CLI
+        run: node --check cli/gh-metrics.js
+
+      - name: Smoke test against the demo server
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          DEMO_MODE=true BIND_PORT=8090 python -m server.app &
+          for i in $(seq 1 30); do
+            curl -sf localhost:8090/api/config >/dev/null && break
+            sleep 1
+          done
+          node cli/gh-metrics.js repo demo/demo | head -20
