@@ -1,5 +1,7 @@
 # GitHub Analytics Dashboard
 
+![CI](https://github.com/Teesha1610/github-analytics-dashboard/actions/workflows/ci.yml/badge.svg)
+
 A developer tool that queries the GitHub REST API, aggregates repository
 metrics, and renders contribution and delivery trends. Python service, browser
 dashboard, and a zero-dependency Node CLI over the same endpoints.
